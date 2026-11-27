@@ -157,6 +157,16 @@ private val MIGRATION_19_20 = object : Migration(19, 20) {
     }
 }
 
+/** 20 -> 21 adds the Twitter / X app: accounts, posts, likes and follows. */
+private val MIGRATION_20_21 = object : Migration(20, 21) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS `x_profiles` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `handle` TEXT NOT NULL, `displayName` TEXT NOT NULL, `avatarUri` TEXT, `bannerUri` TEXT, `bio` TEXT NOT NULL, `location` TEXT NOT NULL, `link` TEXT NOT NULL, `joinedText` TEXT NOT NULL, `bornText` TEXT NOT NULL, `followingText` TEXT NOT NULL, `followersText` TEXT NOT NULL, `verified` INTEGER NOT NULL, `label` TEXT NOT NULL, `createdAt` INTEGER NOT NULL)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `x_posts` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `authorId` INTEGER NOT NULL, `text` TEXT NOT NULL, `timeText` TEXT NOT NULL, `images` TEXT NOT NULL, `replyToId` INTEGER NOT NULL, `quoteId` INTEGER NOT NULL, `replyText` TEXT NOT NULL, `repostText` TEXT NOT NULL, `likeText` TEXT NOT NULL, `viewText` TEXT NOT NULL, `isAd` INTEGER NOT NULL, `pinned` INTEGER NOT NULL, `translatedFrom` TEXT NOT NULL, `createdAt` INTEGER NOT NULL)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `x_reactions` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `postId` INTEGER NOT NULL, `profileId` INTEGER NOT NULL, `kind` INTEGER NOT NULL)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `x_follows` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `followerId` INTEGER NOT NULL, `followeeId` INTEGER NOT NULL)")
+    }
+}
+
 class Converters {
     @TypeConverter
     fun fromStoryRingType(value: StoryRingType): String = value.name
@@ -205,9 +215,13 @@ class Converters {
         NoteEntity::class,
         PhotoEntity::class,
         SmsThreadEntity::class,
-        SmsMessageEntity::class
+        SmsMessageEntity::class,
+        XProfileEntity::class,
+        XPostEntity::class,
+        XReactionEntity::class,
+        XFollowEntity::class
     ],
-    version = 20,
+    version = 21,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -232,6 +246,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun notesDao(): NotesDao
     abstract fun photosDao(): PhotosDao
     abstract fun smsDao(): SmsDao
+    abstract fun xDao(): XDao
 
     companion object {
         @Volatile
@@ -243,7 +258,7 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "storyframe.db"
-                ).addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20).fallbackToDestructiveMigration().build().also { INSTANCE = it }
+                ).addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21).fallbackToDestructiveMigration().build().also { INSTANCE = it }
             }
         }
     }

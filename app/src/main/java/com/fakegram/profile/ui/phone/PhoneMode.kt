@@ -16,6 +16,7 @@ object PhoneRoutes {
     const val BUBBLE = "bubbles"
     const val YOUTUBE = "youtube"
     const val PINTEREST = "pinterest"
+    const val X = "x"
     const val MESSAGES = "messages"
     const val PHOTOS = "photos"
     const val NOTES = "notes"

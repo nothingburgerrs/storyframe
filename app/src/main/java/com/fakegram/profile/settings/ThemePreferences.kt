@@ -16,6 +16,7 @@ class ThemePreferences(private val context: Context) {
         private val ACTIVE_CHARACTER_KEY = longPreferencesKey("active_character")
         private val WALLPAPER_KEY = stringPreferencesKey("wallpaper")
         private val FONT_KEY = stringPreferencesKey("font")
+        private val X_ACTIVE_KEY = longPreferencesKey("x_active")
     }
 
     val isDarkMode = context.dataStore.data.map { prefs -> prefs[DARK_MODE_KEY] ?: true }
@@ -36,6 +37,13 @@ class ThemePreferences(private val context: Context) {
 
     /** Id of the phone's font (see AppFonts). */
     val font = context.dataStore.data.map { prefs -> prefs[FONT_KEY] ?: "roboto" }
+
+    /** The X account that is "you" right now (-1 = none chosen yet). */
+    val xActive = context.dataStore.data.map { prefs -> prefs[X_ACTIVE_KEY] ?: -1L }
+
+    suspend fun setXActive(id: Long) {
+        context.dataStore.edit { prefs -> prefs[X_ACTIVE_KEY] = id }
+    }
 
     suspend fun setFont(id: String) {
         context.dataStore.edit { prefs -> prefs[FONT_KEY] = id }

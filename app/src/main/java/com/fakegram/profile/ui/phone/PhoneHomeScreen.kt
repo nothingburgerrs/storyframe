@@ -57,6 +57,8 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import com.fakegram.profile.R
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -79,6 +81,8 @@ private class HomeApp(
     val label: String,
     val route: String,
     val brush: Brush,
+    /** True when the glyph is a whole picture that should fill the icon instead of a small symbol on a colour. */
+    val fullBleed: Boolean = false,
     val glyph: @Composable () -> Unit
 )
 
@@ -103,6 +107,11 @@ private val Apps = listOf(
     },
     HomeApp("Instagram", PhoneRoutes.INSTAGRAM, InstagramBrush) {
         Icon(Icons.Filled.CameraAlt, null, tint = Color.White, modifier = Modifier.size(22.dp))
+    },
+    HomeApp(
+        "Twitter", PhoneRoutes.X, Brush.linearGradient(listOf(Color(0xFF47A9E8), Color(0xFF47A9E8))), fullBleed = true
+    ) {
+        Image(painterResource(R.drawable.app_twitter), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
     },
     HomeApp("YouTube", PhoneRoutes.YOUTUBE, Brush.linearGradient(listOf(Color(0xFFFF4B4B), Color(0xFFE0121F)))) {
         Icon(Icons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.size(26.dp))
@@ -254,7 +263,7 @@ private fun AppIcon(app: HomeApp, showLabel: Boolean, onTap: (Rect) -> Unit) {
                 .clip(shape).background(app.brush),
             contentAlignment = Alignment.Center
         ) {
-            Box(Modifier.graphicsLayer { scaleX = 1.45f; scaleY = 1.45f }) { app.glyph() }
+            if (app.fullBleed) app.glyph() else Box(Modifier.graphicsLayer { scaleX = 1.45f; scaleY = 1.45f }) { app.glyph() }
         }
         if (showLabel) {
             Spacer(Modifier.height(6.dp))
@@ -291,7 +300,8 @@ private fun LaunchOverlay(l: LaunchInfo, onEnd: () -> Unit) {
                 .clip(RoundedCornerShape(radius.dp)).background(l.app.brush),
             contentAlignment = Alignment.Center
         ) {
-            Box(Modifier.graphicsLayer { alpha = glyphAlpha; scaleX = 1.45f; scaleY = 1.45f }) { l.app.glyph() }
+            if (l.app.fullBleed) Box(Modifier.fillMaxSize().graphicsLayer { alpha = glyphAlpha }) { l.app.glyph() }
+            else Box(Modifier.graphicsLayer { alpha = glyphAlpha; scaleX = 1.45f; scaleY = 1.45f }) { l.app.glyph() }
         }
     }
 }

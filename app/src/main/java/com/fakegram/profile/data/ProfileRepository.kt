@@ -10,6 +10,7 @@ class ProfileRepository(private val db: AppDatabase) {
     val notes: NotesDao get() = db.notesDao()
     val photos: PhotosDao get() = db.photosDao()
     val sms: SmsDao get() = db.smsDao()
+    val x: XDao get() = db.xDao()
 
     fun observeProfile(id: Long): Flow<ProfileEntity?> = db.profileDao().observeById(id)
     fun observePills(profileId: Long): Flow<List<PillEntity>> = db.pillDao().observeForProfile(profileId)

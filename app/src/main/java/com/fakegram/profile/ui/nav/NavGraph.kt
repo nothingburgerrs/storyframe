@@ -48,6 +48,9 @@ import com.fakegram.profile.ui.phone.PhotosScreen
 import com.fakegram.profile.ui.phone.SettingsScreen
 import com.fakegram.profile.ui.pinterest.PinterestHost
 import com.fakegram.profile.ui.post.PostViewerScreen
+import com.fakegram.profile.ui.x.XHomeScreen
+import com.fakegram.profile.ui.x.XPostScreen
+import com.fakegram.profile.ui.x.XProfileScreen
 import com.fakegram.profile.ui.profile.ProfileScreen
 import com.fakegram.profile.ui.youtube.YoutubeListScreen
 import com.fakegram.profile.ui.youtube.YoutubeWatchScreen
@@ -179,6 +182,26 @@ fun StoryframeNavHost(repository: ProfileRepository) {
                     )
                 }
 
+                composable(PhoneRoutes.X) {
+                    XHomeScreen(
+                        onOpenPost = { id -> navController.navigate("x/post/$id") },
+                        onOpenProfile = { id -> navController.navigate("x/profile/$id") }
+                    )
+                }
+                composable("x/post/{postId}", arguments = listOf(navArgument("postId") { type = NavType.LongType })) { entry ->
+                    XPostScreen(
+                        postId = entry.arguments?.getLong("postId") ?: 0L, onBack = { navController.popBackStack() },
+                        onOpenProfile = { id -> navController.navigate("x/profile/$id") },
+                        onOpenPost = { id -> navController.navigate("x/post/$id") }
+                    )
+                }
+                composable("x/profile/{profileId}", arguments = listOf(navArgument("profileId") { type = NavType.LongType })) { entry ->
+                    XProfileScreen(
+                        profileId = entry.arguments?.getLong("profileId") ?: 0L, onBack = { navController.popBackStack() },
+                        onOpenPost = { id -> navController.navigate("x/post/$id") },
+                        onOpenProfile = { id -> navController.navigate("x/profile/$id") }
+                    )
+                }
                 composable(PhoneRoutes.PINTEREST) { PinterestHost(onBack = { navController.popBackStack() }) }
             }
 

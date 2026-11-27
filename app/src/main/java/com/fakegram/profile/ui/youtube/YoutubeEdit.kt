@@ -47,6 +47,9 @@ import coil.compose.AsyncImage
 import com.fakegram.profile.data.YoutubeCommentEntity
 import com.fakegram.profile.data.YoutubeVideoEntity
 import com.fakegram.profile.ui.components.CropShape
+import com.fakegram.profile.ui.components.PictureTile
+import com.fakegram.profile.ui.components.SheetField
+import com.fakegram.profile.ui.components.SheetToggle
 import com.fakegram.profile.ui.components.rememberCropPicker
 
 /**
@@ -147,40 +150,6 @@ fun CommentEditSheet(
             SheetToggle("“Translate to English” link", comment.hasTranslation) { on -> update { it.copy(hasTranslation = on) } }
             HorizontalDivider()
             TextButton(onClick = onDelete) { Text("Delete comment", color = Color(0xFFFF453A), fontSize = 16.sp) }
-        }
-    }
-}
-
-@Composable
-private fun SheetField(
-    label: String, key: Long, initial: String, modifier: Modifier = Modifier, singleLine: Boolean = true, onChange: (String) -> Unit
-) {
-    // The box keeps its own text while you type, so what you see never jumps when the saved copy updates.
-    var text by remember(key) { mutableStateOf(initial) }
-    OutlinedTextField(
-        value = text, onValueChange = { text = it; onChange(it) }, label = { Text(label) },
-        singleLine = singleLine, modifier = modifier.fillMaxWidth()
-    )
-}
-
-@Composable
-private fun SheetToggle(label: String, on: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable { onChange(!on) }, verticalAlignment = Alignment.CenterVertically) {
-        Text(label, modifier = Modifier.weight(1f), fontSize = 16.sp)
-        Switch(checked = on, onCheckedChange = onChange)
-    }
-}
-
-@Composable
-private fun PictureTile(label: String, uri: String?, modifier: Modifier, shape: androidx.compose.ui.graphics.Shape, onPick: () -> Unit) {
-    Box(
-        modifier.clip(shape).background(Color(0xFF3A3A3A)).clickable(onClick = onPick),
-        contentAlignment = Alignment.Center
-    ) {
-        if (uri != null) AsyncImage(uri, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        else Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(Icons.Filled.Person, null, tint = Color(0xFFAAAAAA), modifier = Modifier.size(20.dp))
-            Text(label, color = Color(0xFFAAAAAA), fontSize = 11.sp)
         }
     }
 }
